@@ -40,6 +40,15 @@ CMS content:
 
 Publish the flow in BerryPath first, then copy the Flow UUID into WooCommerce. Also make sure the WooCommerce storefront domain is allowed in BerryPath.
 
+## External Service
+
+This plugin loads `https://www.berrypath.eu/embed/berrypath.js` on pages where a Flow widget is shown. BerryPath receives the Flow UUID, locale, market code and configured product identifier needed to render the widget.
+
+When success pixel tracking is enabled, the WooCommerce thank-you page passes order total and configured product identifiers to BerryPath so assisted conversions can be measured. This can be disabled in the plugin settings.
+
+Service provider: [BerryPath](https://www.berrypath.eu)  
+Privacy policy: [https://www.berrypath.eu/privacy](https://www.berrypath.eu/privacy)
+
 ## Template Overrides
 
 The plugin is built so storefront markup is easy to customize from a theme. Copy any template from `templates/` to your theme under `berrypath-flow/`.
@@ -74,3 +83,7 @@ Useful filters:
 ![Category page widget](docs/screenshots/category-widget.png)
 
 ![Product page widget](docs/screenshots/product-widget.png)
+
+## License
+
+MIT. This license is GPL-compatible.

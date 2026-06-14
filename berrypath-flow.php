@@ -7,9 +7,11 @@
  * Author: BerryPath
  * Author URI: https://www.berrypath.eu
  * License: MIT
+ * License URI: https://opensource.org/license/mit/
  * Text Domain: berrypath-flow
  * Requires at least: 6.5
  * Requires PHP: 8.1
+ * Requires Plugins: woocommerce
  * WC requires at least: 8.0
  */
 
@@ -18,6 +20,16 @@ declare(strict_types=1);
 if (!defined('ABSPATH')) {
     exit;
 }
+
+add_action('before_woocommerce_init', static function (): void {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+            'custom_order_tables',
+            __FILE__,
+            true
+        );
+    }
+});
 
 if (!function_exists('berrypath_flow_locate_template')) {
     function berrypath_flow_locate_template(string $template_name): string
@@ -103,7 +115,6 @@ final class BerryPath_Flow_Plugin
 
     private function __construct()
     {
-        add_action('plugins_loaded', [$this, 'load_textdomain']);
         add_action('init', [$this, 'register_assets']);
         add_action('init', [$this, 'register_block']);
         add_shortcode('berrypath_flow', [$this, 'render_shortcode']);
@@ -127,11 +138,6 @@ final class BerryPath_Flow_Plugin
         add_filter('script_loader_tag', [$this, 'add_loader_script_attributes'], 10, 3);
     }
 
-    public function load_textdomain(): void
-    {
-        load_plugin_textdomain('berrypath-flow', false, dirname(plugin_basename(__FILE__)) . '/languages');
-    }
-
     public function register_assets(): void
     {
         wp_register_style(
@@ -145,7 +151,7 @@ final class BerryPath_Flow_Plugin
             self::LOADER_HANDLE,
             self::SCRIPT_URL,
             [],
-            null,
+            self::VERSION,
             true
         );
 
@@ -167,9 +173,14 @@ final class BerryPath_Flow_Plugin
             self::VERSION,
             true
         );
+        wp_set_script_translations(
+            'berrypath-flow-block-editor',
+            'berrypath-flow',
+            plugin_dir_path(__FILE__) . 'languages'
+        );
 
         register_block_type('berrypath/flow', [
-            'api_version' => 2,
+            'api_version' => 3,
             'title' => __('BerryPath Flow', 'berrypath-flow'),
             'category' => 'widgets',
             'icon' => 'feedback',
@@ -349,6 +360,7 @@ final class BerryPath_Flow_Plugin
     public function render_product_fields(): void
     {
         echo '<div class="options_group">';
+        wp_nonce_field('berrypath_flow_product', 'berrypath_flow_product_nonce');
         echo '<p class="form-field"><strong>' . esc_html__('BerryPath Flow', 'berrypath-flow') . '</strong></p>';
 
         woocommerce_wp_text_input([
@@ -368,19 +380,19 @@ final class BerryPath_Flow_Plugin
         woocommerce_wp_text_input([
             'id' => self::PRODUCT_META['title'],
             'label' => __('Title', 'berrypath-flow'),
-            'placeholder' => 'Need help choosing?',
+            'placeholder' => __('Need help choosing?', 'berrypath-flow'),
         ]);
 
         woocommerce_wp_textarea_input([
             'id' => self::PRODUCT_META['description'],
             'label' => __('Description', 'berrypath-flow'),
-            'placeholder' => 'Answer a few short questions and quickly find the product that fits you.',
+            'placeholder' => __('Answer a few short questions and quickly find the product that fits you.', 'berrypath-flow'),
         ]);
 
         woocommerce_wp_text_input([
             'id' => self::PRODUCT_META['cta_text'],
             'label' => __('Button text', 'berrypath-flow'),
-            'placeholder' => 'Start the choice helper',
+            'placeholder' => __('Start the choice helper', 'berrypath-flow'),
         ]);
 
         woocommerce_wp_text_input([
@@ -395,6 +407,17 @@ final class BerryPath_Flow_Plugin
 
     public function save_product_fields(WC_Product $product): void
     {
+        if (
+            !isset($_POST['berrypath_flow_product_nonce']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash((string)$_POST['berrypath_flow_product_nonce'])), 'berrypath_flow_product')
+        ) {
+            return;
+        }
+
+        if (!current_user_can('edit_product', $product->get_id())) {
+            return;
+        }
+
         foreach (self::PRODUCT_META as $key => $meta_key) {
             $value = isset($_POST[$meta_key]) ? sanitize_text_field(wp_unslash((string)$_POST[$meta_key])) : '';
 
@@ -432,12 +455,12 @@ final class BerryPath_Flow_Plugin
         $values['display_type'] = $values['display_type'] ?: 'popup';
 
         $fields = [
-            'flow_uuid' => ['Flow UUID', 'text', ''],
-            'display_type' => ['Display type', 'select', ''],
-            'title' => ['Title', 'text', 'Need help choosing?'],
-            'description' => ['Description', 'textarea', 'Answer a few short questions and quickly find the product that fits you.'],
-            'cta_text' => ['Button text', 'text', 'Start the choice helper'],
-            'market' => ['Market override', 'text', ''],
+            'flow_uuid' => [__('Flow UUID', 'berrypath-flow'), 'text', ''],
+            'display_type' => [__('Display type', 'berrypath-flow'), 'select', ''],
+            'title' => [__('Title', 'berrypath-flow'), 'text', __('Need help choosing?', 'berrypath-flow')],
+            'description' => [__('Description', 'berrypath-flow'), 'textarea', __('Answer a few short questions and quickly find the product that fits you.', 'berrypath-flow')],
+            'cta_text' => [__('Button text', 'berrypath-flow'), 'text', __('Start the choice helper', 'berrypath-flow')],
+            'market' => [__('Market override', 'berrypath-flow'), 'text', ''],
         ];
 
         foreach ($fields as $key => [$label, $type, $placeholder]) {
@@ -531,7 +554,7 @@ final class BerryPath_Flow_Plugin
             return;
         }
 
-        echo $this->render_widget([
+        $widget_args = [
             'flow' => $flow,
             'type' => get_term_meta($term->term_id, self::CATEGORY_META['display_type'], true) ?: 'popup',
             'title' => get_term_meta($term->term_id, self::CATEGORY_META['title'], true) ?: 'Need help choosing?',
@@ -542,7 +565,10 @@ final class BerryPath_Flow_Plugin
             'context' => 'category',
             'template' => 'category-widget.php',
             'term' => $term,
-        ]);
+        ];
+
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget templates escape all dynamic values.
+        echo $this->render_widget($widget_args);
     }
 
     public function render_product_widget(): void
@@ -551,33 +577,36 @@ final class BerryPath_Flow_Plugin
             return;
         }
 
-        global $product;
-        if (!$product instanceof WC_Product) {
-            $product = wc_get_product(get_the_ID());
+        $berrypath_flow_product = $GLOBALS['product'] ?? null;
+        if (!$berrypath_flow_product instanceof WC_Product) {
+            $berrypath_flow_product = wc_get_product(get_the_ID());
         }
 
-        if (!$product instanceof WC_Product) {
+        if (!$berrypath_flow_product instanceof WC_Product) {
             return;
         }
 
-        $flow = (string)$product->get_meta(self::PRODUCT_META['flow_uuid']);
+        $flow = (string)$berrypath_flow_product->get_meta(self::PRODUCT_META['flow_uuid']);
         if ($flow === '') {
             return;
         }
 
-        echo $this->render_widget([
+        $widget_args = [
             'flow' => $flow,
-            'type' => $product->get_meta(self::PRODUCT_META['display_type']) ?: 'popup',
-            'title' => $product->get_meta(self::PRODUCT_META['title']) ?: 'Need help choosing?',
-            'description' => $product->get_meta(self::PRODUCT_META['description']) ?: 'Answer a few short questions and quickly find the product that fits you.',
-            'button' => $product->get_meta(self::PRODUCT_META['cta_text']) ?: 'Start the choice helper',
-            'market' => $product->get_meta(self::PRODUCT_META['market']) ?: '',
-            'product_id' => $this->get_product_identifier($product),
+            'type' => $berrypath_flow_product->get_meta(self::PRODUCT_META['display_type']) ?: 'popup',
+            'title' => $berrypath_flow_product->get_meta(self::PRODUCT_META['title']) ?: 'Need help choosing?',
+            'description' => $berrypath_flow_product->get_meta(self::PRODUCT_META['description']) ?: 'Answer a few short questions and quickly find the product that fits you.',
+            'button' => $berrypath_flow_product->get_meta(self::PRODUCT_META['cta_text']) ?: 'Start the choice helper',
+            'market' => $berrypath_flow_product->get_meta(self::PRODUCT_META['market']) ?: '',
+            'product_id' => $this->get_product_identifier($berrypath_flow_product),
             'class' => 'berrypath-flow-widget--product',
             'context' => 'product',
             'template' => 'product-widget.php',
-            'product' => $product,
-        ]);
+            'product' => $berrypath_flow_product,
+        ];
+
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget templates escape all dynamic values.
+        echo $this->render_widget($widget_args);
     }
 
     public function render_shortcode($atts): string
@@ -712,8 +741,18 @@ final class BerryPath_Flow_Plugin
             $order_id = absint($matches[1]);
         }
 
-        if ($order_id <= 0 && function_exists('wc_get_order_id_by_order_key') && isset($_GET['key'])) {
-            $order_id = wc_get_order_id_by_order_key(wc_clean(wp_unslash((string)$_GET['key'])));
+        if ($order_id <= 0 && function_exists('wc_get_order_id_by_order_key')) {
+            $order_key = '';
+
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WooCommerce uses the order key in the read-only thank-you URL.
+            if (isset($_GET['key'])) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Same read-only WooCommerce order key lookup as above.
+                $order_key = sanitize_text_field(wp_unslash((string)$_GET['key']));
+            }
+
+            if ($order_key !== '') {
+                $order_id = wc_get_order_id_by_order_key($order_key);
+            }
         }
 
         if ($order_id <= 0) {
@@ -771,10 +810,15 @@ final class BerryPath_Flow_Plugin
             return;
         }
 
+        $payload_json = wp_json_encode($payload);
+        if (!is_string($payload_json)) {
+            return;
+        }
+
         wp_enqueue_script(self::SUCCESS_HANDLE);
         wp_add_inline_script(
             self::SUCCESS_HANDLE,
-            'window.BerryPath=window.BerryPath||{};window.BerryPath.q=window.BerryPath.q||[];window.BerryPath.conversion=window.BerryPath.conversion||function(order){window.BerryPath.q.push(["conversion",order]);};window.BerryPath.conversion(' . wp_json_encode($payload) . ');',
+            'window.BerryPath=window.BerryPath||{};window.BerryPath.q=window.BerryPath.q||[];window.BerryPath.conversion=window.BerryPath.conversion||function(order){window.BerryPath.q.push(["conversion",order]);};window.BerryPath.conversion(' . $payload_json . ');',
             'after'
         );
     }
@@ -785,10 +829,11 @@ final class BerryPath_Flow_Plugin
             return $tag;
         }
 
-        return sprintf(
-            '<script async src="%s" data-berrypath-main="1"></script>',
-            esc_url($src)
-        );
+        if (str_contains($tag, 'data-berrypath-main=')) {
+            return $tag;
+        }
+
+        return str_replace('<script ', '<script async data-berrypath-main="1" ', $tag);
     }
 
     private function get_product_identifier(WC_Product $product): string
