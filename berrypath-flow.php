@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name: BerryPath Flow
- * Plugin URI: https://www.berrypath.eu
  * Description: Add BerryPath guided selling Flow widgets to WooCommerce product pages, category pages and WordPress content.
  * Version: 1.0.0
  * Author: BerryPath
