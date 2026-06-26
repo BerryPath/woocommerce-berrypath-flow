@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+.vscode/
+
+# Local build/release output.
+dist/
+*.zip
+.wporg-svn/
+.svn/
+
+# Local secrets/configuration.
+.env
+.env.local

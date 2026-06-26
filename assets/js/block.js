@@ -8,8 +8,8 @@
     var TextareaControl = components.TextareaControl;
 
     blocks.registerBlockType('berrypath/flow', {
-        title: __('BerryPath Flow', 'berrypath-flow'),
-        description: __('Place a BerryPath Flow widget in WordPress content.', 'berrypath-flow'),
+        title: __('BerryPath Guided Selling Flow', 'berrypath-flow'),
+        description: __('Place a BerryPath guided selling flow widget in WordPress content.', 'berrypath-flow'),
         icon: 'feedback',
         category: 'widgets',
         attributes: {
@@ -38,7 +38,7 @@
                     {key: 'inspector'},
                     el(
                         PanelBody,
-                        {title: __('BerryPath Flow', 'berrypath-flow'), initialOpen: true},
+                        {title: __('BerryPath Guided Selling Flow', 'berrypath-flow'), initialOpen: true},
                         el(TextControl, {
                             label: __('Flow UUID', 'berrypath-flow'),
                             value: attributes.flow,
@@ -84,7 +84,7 @@
                 el(
                     'div',
                     {key: 'preview', className: 'berrypath-flow-block-preview'},
-                    el('strong', {}, attributes.title || __('BerryPath Flow', 'berrypath-flow')),
+                    el('strong', {}, attributes.title || __('BerryPath Guided Selling Flow', 'berrypath-flow')),
                     el('p', {}, attributes.description || __('Configure the Flow UUID in the block settings.', 'berrypath-flow')),
                     el('span', {}, attributes.button || __('Start the choice helper', 'berrypath-flow'))
                 )

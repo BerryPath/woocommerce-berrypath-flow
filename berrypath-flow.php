@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: BerryPath Flow
- * Description: Add BerryPath guided selling Flow widgets to WooCommerce product pages, category pages and WordPress content.
- * Version: 1.0.0
+ * Plugin Name: BerryPath Guided Selling Flow
+ * Description: Add BerryPath guided selling flow widgets to WooCommerce product pages, category pages and WordPress content.
+ * Version: 1.0.1
  * Author: BerryPath
  * Author URI: https://www.berrypath.eu
  * License: MIT
@@ -75,7 +75,7 @@ if (!function_exists('berrypath_flow_get_template_html')) {
 
 final class BerryPath_Flow_Plugin
 {
-    private const VERSION = '1.0.0';
+    private const VERSION = '1.0.1';
     private const OPTION_KEY = 'berrypath_flow_options';
     private const LOADER_HANDLE = 'berrypath-flow-loader';
     private const SUCCESS_HANDLE = 'berrypath-flow-success-pixel';
@@ -180,7 +180,7 @@ final class BerryPath_Flow_Plugin
 
         register_block_type('berrypath/flow', [
             'api_version' => 3,
-            'title' => __('BerryPath Flow', 'berrypath-flow'),
+            'title' => __('BerryPath Guided Selling Flow', 'berrypath-flow'),
             'category' => 'widgets',
             'icon' => 'feedback',
             'editor_script' => 'berrypath-flow-block-editor',
@@ -203,8 +203,8 @@ final class BerryPath_Flow_Plugin
 
         add_submenu_page(
             $parent,
-            __('BerryPath Flow', 'berrypath-flow'),
-            __('BerryPath Flow', 'berrypath-flow'),
+            __('BerryPath Guided Selling Flow', 'berrypath-flow'),
+            __('BerryPath Guided Selling Flow', 'berrypath-flow'),
             'manage_options',
             'berrypath-flow',
             [$this, 'render_settings_page']
@@ -223,12 +223,12 @@ final class BerryPath_Flow_Plugin
             'berrypath_flow_main',
             __('Flow widget', 'berrypath-flow'),
             static function (): void {
-                echo '<p>' . esc_html__('Configure the default BerryPath Flow widget behavior for this WooCommerce store.', 'berrypath-flow') . '</p>';
+                echo '<p>' . esc_html__('Configure the default BerryPath guided selling flow widget behavior for this WooCommerce store.', 'berrypath-flow') . '</p>';
             },
             'berrypath-flow'
         );
 
-        $this->add_settings_field('enabled', __('Enable BerryPath Flow', 'berrypath-flow'), 'render_checkbox_field');
+        $this->add_settings_field('enabled', __('Enable BerryPath Guided Selling Flow', 'berrypath-flow'), 'render_checkbox_field');
         $this->add_settings_field('default_market', __('Default market code', 'berrypath-flow'), 'render_text_field');
         $this->add_settings_field('default_locale', __('Default locale', 'berrypath-flow'), 'render_text_field');
         $this->add_settings_field('product_id_source', __('Product ID source', 'berrypath-flow'), 'render_product_id_source_field');
@@ -289,7 +289,7 @@ final class BerryPath_Flow_Plugin
         }
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('BerryPath Flow', 'berrypath-flow') . '</h1>';
+        echo '<h1>' . esc_html__('BerryPath Guided Selling Flow', 'berrypath-flow') . '</h1>';
         echo '<form method="post" action="options.php">';
         settings_fields('berrypath_flow');
         do_settings_sections('berrypath-flow');
@@ -360,7 +360,7 @@ final class BerryPath_Flow_Plugin
     {
         echo '<div class="options_group">';
         wp_nonce_field('berrypath_flow_product', 'berrypath_flow_product_nonce');
-        echo '<p class="form-field"><strong>' . esc_html__('BerryPath Flow', 'berrypath-flow') . '</strong></p>';
+        echo '<p class="form-field"><strong>' . esc_html__('BerryPath Guided Selling Flow', 'berrypath-flow') . '</strong></p>';
 
         woocommerce_wp_text_input([
             'id' => self::PRODUCT_META['flow_uuid'],

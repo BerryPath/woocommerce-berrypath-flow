@@ -2,7 +2,7 @@
   "name": "berrypath/woocommerce-berrypath-flow",
   "description": "WooCommerce plugin for BerryPath guided selling Flow widgets on product pages, category pages and WordPress content.",
   "type": "wordpress-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "homepage": "https://www.berrypath.eu",
   "keywords": [
