@@ -1,4 +1,4 @@
-PLUGIN_SLUG := berrypath-guided-selling-flow
+PLUGIN_SLUG := berrypath-flow
 PLUGIN_MAIN := berrypath-flow.php
 SVN_URL := https://plugins.svn.wordpress.org/$(PLUGIN_SLUG)
 SVN_DIR ?= .wporg-svn

@@ -40,7 +40,7 @@ Privacy policy: [BerryPath privacy policy](https://www.berrypath.eu/privacy)
 
 == Installation ==
 
-1. Upload the `berrypath-guided-selling-flow` folder to `/wp-content/plugins/`.
+1. Upload the `berrypath-flow` folder to `/wp-content/plugins/`.
 2. Activate the plugin in WordPress.
 3. Go to WooCommerce > BerryPath Guided Selling Flow.
 4. Configure defaults such as market code, locale, product ID source and success pixel.
