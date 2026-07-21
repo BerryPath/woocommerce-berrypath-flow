@@ -113,6 +113,10 @@ wporg-tag: wporg-sync
 		echo "Tag $(VERSION) already exists on WordPress.org SVN."; \
 		exit 1; \
 	fi
+	@if svn info "$(SVN_DIR)/tags/$(VERSION)" >/dev/null 2>&1; then \
+		echo "Clearing unfinished local tag $(VERSION)."; \
+		svn revert --depth infinity "$(SVN_DIR)/tags/$(VERSION)" >/dev/null; \
+	fi
 	@rm -rf "$(SVN_DIR)/tags/$(VERSION)"
 	@cd "$(SVN_DIR)" && svn cp trunk "tags/$(VERSION)"
 
