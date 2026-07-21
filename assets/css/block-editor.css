@@ -1,0 +1,82 @@
+.berrypath-flow-block-preview {
+    background: linear-gradient(135deg, #faf7ff, #fff);
+    border: 1px solid #ded4ea;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgb(76 29 149 / 8%);
+    color: #1f1634;
+    padding: 22px;
+}
+
+.berrypath-flow-block-preview__header {
+    align-items: center;
+    display: flex;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.berrypath-flow-block-preview__mark {
+    align-items: center;
+    background: linear-gradient(135deg, #6d28d9, #db2777);
+    border-radius: 8px;
+    color: #fff;
+    display: flex;
+    font-size: 13px;
+    font-weight: 750;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.berrypath-flow-block-preview__label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.berrypath-flow-block-preview__status {
+    background: #eee8f8;
+    border-radius: 999px;
+    color: #5b21b6;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: auto;
+    padding: 4px 8px;
+    text-transform: uppercase;
+}
+
+.berrypath-flow-block-preview__status.is-ready {
+    background: #eaf8ef;
+    color: #166534;
+}
+
+.berrypath-flow-block-preview__title {
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.berrypath-flow-block-preview__description {
+    color: #625a70;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 7px 0 18px;
+}
+
+.berrypath-flow-block-preview__button {
+    background: #261842;
+    border-radius: 6px;
+    color: #fff;
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 15px;
+}
+
+.berrypath-flow-block-preview__hint {
+    background: #fff8e8;
+    border: 1px solid #f2d99b;
+    border-radius: 6px;
+    color: #6d4a00;
+    font-size: 12px;
+    margin: 15px 0 0;
+    padding: 9px 11px;
+}

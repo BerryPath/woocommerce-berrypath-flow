@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared BerryPath Flow widget markup.
+ * Shared BerryPath guided selling flow widget markup.
  *
  * Override in your theme at:
  * your-theme/berrypath-flow/widget.php

@@ -1,0 +1,399 @@
+.berrypath-flow-admin {
+    --berrypath-admin-purple: #6d28d9;
+    --berrypath-admin-purple-dark: #4c1d95;
+    --berrypath-admin-pink: #db2777;
+    --berrypath-admin-ink: #1f1634;
+    --berrypath-admin-muted: #625a70;
+    --berrypath-admin-border: #e4dfea;
+    --berrypath-admin-surface: #ffffff;
+
+    color: var(--berrypath-admin-ink);
+    margin-top: 24px;
+    max-width: 1180px;
+}
+
+.berrypath-flow-admin__hero {
+    align-items: center;
+    background:
+        radial-gradient(circle at 82% 18%, rgb(255 255 255 / 22%), transparent 26%),
+        linear-gradient(130deg, var(--berrypath-admin-purple-dark), var(--berrypath-admin-purple) 58%, var(--berrypath-admin-pink));
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgb(76 29 149 / 18%);
+    color: #fff;
+    display: grid;
+    gap: 30px;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    overflow: hidden;
+    padding: 28px 36px;
+    position: relative;
+}
+
+.berrypath-flow-admin__hero-copy {
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+}
+
+.berrypath-flow-admin__brand {
+    align-items: center;
+    display: flex;
+    font-size: 14px;
+    font-weight: 700;
+    gap: 11px;
+    letter-spacing: .01em;
+    margin-bottom: 14px;
+}
+
+.berrypath-flow-admin__brand img {
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 11px;
+    box-shadow: 0 8px 20px rgb(31 22 52 / 20%);
+}
+
+.berrypath-flow-admin__hero h1 {
+    color: #fff;
+    font-size: clamp(28px, 3vw, 38px);
+    letter-spacing: -.035em;
+    line-height: 1.08;
+    margin: 0;
+    max-width: 700px;
+}
+
+.berrypath-flow-admin__hero p {
+    color: rgb(255 255 255 / 84%);
+    font-size: 17px;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 650px;
+}
+
+.berrypath-flow-admin__hero .berrypath-flow-admin__free-tier {
+    align-items: center;
+    background: rgb(255 255 255 / 12%);
+    border: 1px solid rgb(255 255 255 / 24%);
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 13px;
+    gap: 8px;
+    line-height: 1.4;
+    margin-top: 12px;
+    padding: 7px 12px;
+}
+
+.berrypath-flow-admin__free-tier strong {
+    color: #fff;
+}
+
+.berrypath-flow-admin__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.berrypath-flow-admin .berrypath-flow-admin__actions .button {
+    align-items: center;
+    border-radius: 7px;
+    display: inline-flex;
+    font-weight: 650;
+    min-height: 42px;
+    padding: 0 18px;
+}
+
+.berrypath-flow-admin .berrypath-flow-admin__button-primary {
+    background: #fff;
+    border-color: #fff;
+    color: var(--berrypath-admin-purple-dark);
+}
+
+.berrypath-flow-admin .berrypath-flow-admin__button-primary:hover,
+.berrypath-flow-admin .berrypath-flow-admin__button-primary:focus {
+    background: #f7f3ff;
+    border-color: #f7f3ff;
+    color: var(--berrypath-admin-purple-dark);
+}
+
+.berrypath-flow-admin .berrypath-flow-admin__button-secondary {
+    background: rgb(255 255 255 / 10%);
+    border-color: rgb(255 255 255 / 42%);
+    color: #fff;
+}
+
+.berrypath-flow-admin .berrypath-flow-admin__button-secondary:hover,
+.berrypath-flow-admin .berrypath-flow-admin__button-secondary:focus {
+    background: rgb(255 255 255 / 18%);
+    border-color: #fff;
+    color: #fff;
+}
+
+.berrypath-flow-admin__hero-path {
+    align-items: center;
+    display: flex;
+    justify-content: flex-end;
+    opacity: .95;
+    position: relative;
+}
+
+.berrypath-flow-admin__hero-path::before {
+    background: rgb(255 255 255 / 10%);
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 999px;
+    content: '';
+    height: 150px;
+    position: absolute;
+    right: -115px;
+    width: 410px;
+}
+
+.berrypath-flow-admin__hero-path span {
+    align-items: center;
+    backdrop-filter: blur(5px);
+    background: rgb(255 255 255 / 18%);
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+    box-shadow: 0 10px 24px rgb(31 22 52 / 16%);
+    display: flex;
+    font-size: 15px;
+    font-weight: 750;
+    height: 50px;
+    justify-content: center;
+    position: relative;
+    width: 50px;
+    z-index: 1;
+}
+
+.berrypath-flow-admin__hero-path i {
+    background: rgb(255 255 255 / 48%);
+    display: block;
+    height: 2px;
+    width: 30px;
+}
+
+.berrypath-flow-admin__steps {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 18px 0;
+}
+
+.berrypath-flow-admin__steps article {
+    align-items: flex-start;
+    background: var(--berrypath-admin-surface);
+    border: 1px solid var(--berrypath-admin-border);
+    border-radius: 12px;
+    display: flex;
+    gap: 13px;
+    padding: 20px;
+}
+
+.berrypath-flow-admin__step-number {
+    align-items: center;
+    background: #f0e9ff;
+    border-radius: 50%;
+    color: var(--berrypath-admin-purple);
+    display: flex;
+    flex: 0 0 auto;
+    font-weight: 750;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.berrypath-flow-admin__steps h2 {
+    color: var(--berrypath-admin-ink);
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 1px 0 5px;
+}
+
+.berrypath-flow-admin__steps p {
+    color: var(--berrypath-admin-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.berrypath-flow-admin__layout {
+    align-items: start;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.berrypath-flow-admin__sidebar {
+    display: grid;
+    gap: 18px;
+}
+
+.berrypath-flow-admin__panel {
+    background: var(--berrypath-admin-surface);
+    border: 1px solid var(--berrypath-admin-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgb(31 22 52 / 4%);
+    padding: 24px;
+}
+
+.berrypath-flow-admin__panel-heading {
+    border-bottom: 1px solid var(--berrypath-admin-border);
+    margin: -2px 0 10px;
+    padding-bottom: 18px;
+}
+
+.berrypath-flow-admin__panel h2 {
+    color: var(--berrypath-admin-ink);
+    font-size: 19px;
+    letter-spacing: -.01em;
+    margin: 4px 0 0;
+}
+
+.berrypath-flow-admin__eyebrow {
+    color: var(--berrypath-admin-purple);
+    display: block;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.berrypath-flow-admin__settings h2:not(.berrypath-flow-admin__panel h2) {
+    font-size: 16px;
+}
+
+.berrypath-flow-admin__settings .form-table {
+    margin-top: 2px;
+}
+
+.berrypath-flow-admin__settings .form-table th {
+    color: var(--berrypath-admin-ink);
+    padding-left: 0;
+}
+
+.berrypath-flow-admin__settings .form-table td {
+    padding-right: 0;
+}
+
+.berrypath-flow-admin__settings .regular-text,
+.berrypath-flow-admin__settings select {
+    border-color: #cfc7d8;
+    min-height: 38px;
+}
+
+.berrypath-flow-admin__settings .description {
+    color: var(--berrypath-admin-muted);
+    margin-top: 6px;
+}
+
+.berrypath-flow-admin__toggle {
+    align-items: center;
+    display: inline-flex;
+    font-weight: 650;
+    gap: 6px;
+}
+
+.berrypath-flow-admin__status-list {
+    margin: 18px 0 0;
+}
+
+.berrypath-flow-admin__status-list > div {
+    align-items: center;
+    border-top: 1px solid #eee9f2;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+}
+
+.berrypath-flow-admin__status-list dt {
+    color: var(--berrypath-admin-muted);
+}
+
+.berrypath-flow-admin__status-list dd {
+    color: var(--berrypath-admin-ink);
+    font-weight: 650;
+    margin: 0;
+}
+
+.berrypath-flow-admin__status-list dd.is-active,
+.berrypath-flow-admin__status-list dd.is-inactive {
+    border-radius: 999px;
+    font-size: 11px;
+    padding: 4px 9px;
+}
+
+.berrypath-flow-admin__status-list dd.is-active {
+    background: #eaf8ef;
+    color: #166534;
+}
+
+.berrypath-flow-admin__status-list dd.is-inactive {
+    background: #f3f0f5;
+    color: #6b6271;
+}
+
+.berrypath-flow-admin__placement-list {
+    list-style: none;
+    margin: 16px 0 0;
+}
+
+.berrypath-flow-admin__placement-list li {
+    border-top: 1px solid #eee9f2;
+    margin: 0;
+    padding: 13px 0;
+}
+
+.berrypath-flow-admin__placement-list strong,
+.berrypath-flow-admin__placement-list span {
+    display: block;
+}
+
+.berrypath-flow-admin__placement-list span {
+    color: var(--berrypath-admin-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 3px;
+}
+
+.berrypath-flow-admin__aside-action {
+    border-top: 1px solid var(--berrypath-admin-border);
+    margin: 4px 0 0;
+    padding-top: 16px;
+}
+
+.berrypath-flow-admin__aside-action a {
+    color: var(--berrypath-admin-purple);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+@media (max-width: 960px) {
+    .berrypath-flow-admin__hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .berrypath-flow-admin__hero-path {
+        display: none;
+    }
+
+    .berrypath-flow-admin__layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 782px) {
+    .berrypath-flow-admin {
+        margin-right: 10px;
+    }
+
+    .berrypath-flow-admin__hero {
+        border-radius: 12px;
+        padding: 30px 24px;
+    }
+
+    .berrypath-flow-admin__steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .berrypath-flow-admin__settings .form-table th,
+    .berrypath-flow-admin__settings .form-table td {
+        padding-left: 0;
+    }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BerryPath Guided Selling Flows</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; overflow: hidden; }
+        body {
+            align-items: center;
+            background:
+                radial-gradient(circle at 84% 10%, rgb(255 255 255 / 18%), transparent 24%),
+                radial-gradient(circle at 7% 96%, rgb(236 72 153 / 34%), transparent 31%),
+                linear-gradient(128deg, #3b176f 0%, #6d28d9 52%, #c22583 100%);
+            color: #fff;
+            display: grid;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            grid-template-columns: 57% 43%;
+            padding: 8vh 7.5vw;
+            position: relative;
+        }
+        body::before {
+            background-image: radial-gradient(rgb(255 255 255 / 24%) 1px, transparent 1px);
+            background-size: 18px 18px;
+            content: "";
+            inset: 0;
+            mask-image: linear-gradient(90deg, transparent, #000 65%, #000);
+            opacity: .45;
+            position: absolute;
+        }
+        .copy, .visual { position: relative; z-index: 1; }
+        .brand { align-items: center; display: flex; font-size: 2.6vw; font-weight: 750; gap: 1.2vw; }
+        .brand img { border-radius: 1.1vw; box-shadow: 0 1.2vw 2.8vw rgb(23 10 48 / 30%); height: 5.3vw; width: 5.3vw; }
+        h1 { font-size: 5vw; letter-spacing: -.055em; line-height: .98; margin: 3vw 0 1.3vw; max-width: 92%; }
+        .subtitle { color: rgb(255 255 255 / 80%); font-size: 2.45vw; line-height: 1.3; margin: 0; }
+        .free { align-items: center; background: rgb(255 255 255 / 13%); border: 1px solid rgb(255 255 255 / 30%); border-radius: 999px; display: inline-flex; font-size: 1.65vw; font-weight: 650; gap: .8vw; margin-top: 2.5vw; padding: 1vw 1.5vw; }
+        .visual { height: 100%; margin-left: 4%; }
+        .path { inset: 2% 0 8% 0; position: absolute; }
+        .line { background: rgb(255 255 255 / 38%); height: .25vw; left: 18%; position: absolute; top: 48%; transform: rotate(-16deg); width: 65%; }
+        .node {
+            align-items: center;
+            backdrop-filter: blur(8px);
+            background: rgb(255 255 255 / 94%);
+            border: 1px solid rgb(255 255 255 / 60%);
+            border-radius: 1.4vw;
+            box-shadow: 0 2.2vw 5vw rgb(30 12 63 / 28%);
+            color: #2d164f;
+            display: flex;
+            flex-direction: column;
+            height: 11vw;
+            justify-content: center;
+            position: absolute;
+            width: 13.5vw;
+        }
+        .node b { font-size: 1.9vw; letter-spacing: -.03em; }
+        .node span { color: #766888; font-size: 1.25vw; margin-top: .7vw; }
+        .node i { align-items: center; background: #efe8fb; border-radius: 50%; color: #6d28d9; display: flex; font-size: 1.8vw; font-style: normal; font-weight: 800; height: 3.6vw; justify-content: center; margin-bottom: .8vw; width: 3.6vw; }
+        .ask { left: 0; top: 1%; transform: rotate(-4deg); }
+        .match { right: 0; top: 28%; transform: rotate(3deg); }
+        .recommend { bottom: 0; left: 8%; transform: rotate(2deg); }
+        .recommend i { background: #fce7f3; color: #be185d; }
+        .badge { background: #eaf8ef; border-radius: 999px; bottom: 3%; color: #166534; font-size: 1.1vw; font-weight: 750; padding: .65vw 1vw; position: absolute; right: 1%; transform: rotate(-3deg); }
+    </style>
+</head>
+<body>
+    <section class="copy">
+        <div class="brand"><img src="../../icon.svg" alt="">BerryPath</div>
+        <h1>Guided Selling Flows</h1>
+        <p class="subtitle">Product advice that fits naturally into WooCommerce.</p>
+        <div class="free"><strong>Start free</strong><span>·</span> 1 flow + 2,500 products</div>
+    </section>
+    <section class="visual" aria-hidden="true">
+        <div class="path">
+            <div class="line"></div>
+            <div class="node ask"><i>?</i><b>Ask</b><span>smart questions</span></div>
+            <div class="node match"><i>↗</i><b>Match</b><span>shopper needs</span></div>
+            <div class="node recommend"><i>✓</i><b>Recommend</b><span>the right products</span></div>
+            <span class="badge">WooCommerce ready</span>
+        </div>
+    </section>
+</body>
+</html>

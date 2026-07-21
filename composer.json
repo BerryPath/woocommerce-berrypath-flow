@@ -16,6 +16,6 @@
     "source": "https://github.com/BerryPath/woocommerce-berrypath-flow"
   },
   "require": {
-    "php": ">=8.1"
+    "php": ">=7.4"
   }
 }

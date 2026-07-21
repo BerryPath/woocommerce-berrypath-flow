@@ -1,0 +1,13 @@
+*** BerryPath Guided Selling Flows for WooCommerce Changelog ***
+
+2026-07-21 - version 1.0.1
+* Added - A clearer guided setup screen with direct links to BerryPath and the setup guide.
+* Added - A styled block editor preview with placement and content controls.
+* Added - Product, category, and content-page placement guidance.
+* Updated - Product name and copy to BerryPath Guided Selling Flows for WooCommerce.
+* Updated - Labels to use BerryPath Flow UUID consistently.
+* Updated - Compatibility metadata for WordPress 7.0, WooCommerce 10.9, and PHP 7.4 or newer.
+* Fixed - The editor preview can now be selected reliably to show its block settings.
+
+2026-06-14 - version 1.0.0
+* Added - Initial release with product, category, block, shortcode, and assisted conversion support.

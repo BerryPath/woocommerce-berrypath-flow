@@ -1,17 +1,22 @@
 <?php
 /**
- * Plugin Name: BerryPath Guided Selling Flow
- * Description: Add BerryPath guided selling flow widgets to WooCommerce product pages, category pages and WordPress content.
+ * Plugin Name: BerryPath Guided Selling Flows for WooCommerce
+ * Plugin URI: https://www.berrypath.eu/integrations/woocommerce
+ * Description: Add no-code product finders and guided selling to WooCommerce product, category, and content pages.
  * Version: 1.0.1
  * Author: BerryPath
  * Author URI: https://www.berrypath.eu
+ * Developer: BerryPath
+ * Developer URI: https://www.berrypath.eu
  * License: MIT
  * License URI: https://opensource.org/license/mit/
  * Text Domain: berrypath-flow
+ * Domain Path: /languages
  * Requires at least: 6.5
- * Requires PHP: 8.1
+ * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
+ * WC tested up to: 10.9
  */
 
 declare(strict_types=1);
@@ -80,7 +85,11 @@ final class BerryPath_Flow_Plugin
     private const LOADER_HANDLE = 'berrypath-flow-loader';
     private const SUCCESS_HANDLE = 'berrypath-flow-success-pixel';
     private const STYLE_HANDLE = 'berrypath-flow-storefront';
+    private const ADMIN_STYLE_HANDLE = 'berrypath-flow-admin';
+    private const BLOCK_EDITOR_STYLE_HANDLE = 'berrypath-flow-block-editor';
     private const SCRIPT_URL = 'https://www.berrypath.eu/embed/berrypath.js';
+    private const APP_URL = 'https://app.berrypath.eu';
+    private const DOCS_URL = 'https://www.berrypath.eu/docs/woocommerce-plugin';
 
     private const PRODUCT_META = [
         'flow_uuid' => '_berrypath_flow_uuid',
@@ -120,6 +129,7 @@ final class BerryPath_Flow_Plugin
 
         add_action('admin_menu', [$this, 'register_settings_page']);
         add_action('admin_init', [$this, 'register_settings']);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'add_settings_link']);
 
         add_action('woocommerce_product_options_general_product_data', [$this, 'render_product_fields']);
@@ -165,6 +175,13 @@ final class BerryPath_Flow_Plugin
 
     public function register_block(): void
     {
+        wp_register_style(
+            self::BLOCK_EDITOR_STYLE_HANDLE,
+            plugins_url('assets/css/block-editor.css', __FILE__),
+            ['wp-edit-blocks'],
+            self::VERSION
+        );
+
         wp_register_script(
             'berrypath-flow-block-editor',
             plugins_url('assets/js/block.js', __FILE__),
@@ -180,10 +197,11 @@ final class BerryPath_Flow_Plugin
 
         register_block_type('berrypath/flow', [
             'api_version' => 3,
-            'title' => __('BerryPath Guided Selling Flow', 'berrypath-flow'),
+            'title' => __('BerryPath Guided Selling Flows', 'berrypath-flow'),
             'category' => 'widgets',
-            'icon' => 'feedback',
+            'icon' => 'filter',
             'editor_script' => 'berrypath-flow-block-editor',
+            'editor_style' => self::BLOCK_EDITOR_STYLE_HANDLE,
             'render_callback' => [$this, 'render_block'],
             'attributes' => [
                 'flow' => ['type' => 'string', 'default' => ''],
@@ -203,8 +221,8 @@ final class BerryPath_Flow_Plugin
 
         add_submenu_page(
             $parent,
-            __('BerryPath Guided Selling Flow', 'berrypath-flow'),
-            __('BerryPath Guided Selling Flow', 'berrypath-flow'),
+            __('BerryPath Guided Selling Flows', 'berrypath-flow'),
+            __('BerryPath Guided Selling', 'berrypath-flow'),
             'manage_options',
             'berrypath-flow',
             [$this, 'render_settings_page']
@@ -223,12 +241,12 @@ final class BerryPath_Flow_Plugin
             'berrypath_flow_main',
             __('Flow widget', 'berrypath-flow'),
             static function (): void {
-                echo '<p>' . esc_html__('Configure the default BerryPath guided selling flow widget behavior for this WooCommerce store.', 'berrypath-flow') . '</p>';
+                echo '<p>' . esc_html__('Set the defaults BerryPath uses when a product finder is placed in your store.', 'berrypath-flow') . '</p>';
             },
             'berrypath-flow'
         );
 
-        $this->add_settings_field('enabled', __('Enable BerryPath Guided Selling Flow', 'berrypath-flow'), 'render_checkbox_field');
+        $this->add_settings_field('enabled', __('Enable BerryPath', 'berrypath-flow'), 'render_checkbox_field');
         $this->add_settings_field('default_market', __('Default market code', 'berrypath-flow'), 'render_text_field');
         $this->add_settings_field('default_locale', __('Default locale', 'berrypath-flow'), 'render_text_field');
         $this->add_settings_field('product_id_source', __('Product ID source', 'berrypath-flow'), 'render_product_id_source_field');
@@ -259,7 +277,27 @@ final class BerryPath_Flow_Plugin
 
         array_unshift($links, $settings_link);
 
+        $links[] = sprintf(
+            '<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+            esc_url(self::DOCS_URL),
+            esc_html__('Setup guide', 'berrypath-flow')
+        );
+
         return $links;
+    }
+
+    public function enqueue_admin_assets(string $hook_suffix): void
+    {
+        if (substr_compare($hook_suffix, '_page_berrypath-flow', -strlen('_page_berrypath-flow')) !== 0) {
+            return;
+        }
+
+        wp_enqueue_style(
+            self::ADMIN_STYLE_HANDLE,
+            plugins_url('assets/css/admin.css', __FILE__),
+            [],
+            self::VERSION
+        );
     }
 
     public function sanitize_options($input): array
@@ -288,13 +326,63 @@ final class BerryPath_Flow_Plugin
             return;
         }
 
-        echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('BerryPath Guided Selling Flow', 'berrypath-flow') . '</h1>';
-        echo '<form method="post" action="options.php">';
+        $options = $this->options();
+        $enabled = ($options['enabled'] ?? 'yes') === 'yes';
+        $tracking_enabled = ($options['success_pixel_enabled'] ?? 'yes') === 'yes';
+        $identifier = (string)($options['product_id_source'] ?? 'product_id');
+        $identifier_label = $this->product_id_source_options()[$identifier] ?? __('Product ID', 'berrypath-flow');
+        $logo_url = plugins_url('assets/images/berrypath-mark.svg', __FILE__);
+
+        echo '<div class="wrap berrypath-flow-admin">';
+        echo '<section class="berrypath-flow-admin__hero">';
+        echo '<div class="berrypath-flow-admin__hero-copy">';
+        echo '<div class="berrypath-flow-admin__brand"><img src="' . esc_url($logo_url) . '" width="42" height="42" alt=""> <span>' . esc_html__('BerryPath Guided Selling Flows', 'berrypath-flow') . '</span></div>';
+        echo '<h1>' . esc_html__('Guide shoppers to the right product.', 'berrypath-flow') . '</h1>';
+        echo '<p class="berrypath-flow-admin__free-tier"><strong>' . esc_html__('New to BerryPath?', 'berrypath-flow') . '</strong>' . esc_html__('Start free with 1 flow and up to 2,500 products.', 'berrypath-flow') . '</p>';
+        echo '<div class="berrypath-flow-admin__actions">';
+        echo '<a class="button berrypath-flow-admin__button-primary" href="' . esc_url(self::APP_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Open BerryPath', 'berrypath-flow') . '</a>';
+        echo '<a class="button berrypath-flow-admin__button-secondary" href="' . esc_url(self::DOCS_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Setup guide', 'berrypath-flow') . '</a>';
+        echo '</div></div>';
+        echo '<div class="berrypath-flow-admin__hero-path" aria-hidden="true"><span>1</span><i></i><span>2</span><i></i><span>3</span></div>';
+        echo '</section>';
+
+        echo '<section class="berrypath-flow-admin__steps" aria-label="' . esc_attr__('Quick setup', 'berrypath-flow') . '">';
+        $steps = [
+            [__('Build and publish', 'berrypath-flow'), __('Create your advice flow in BerryPath and publish it when it is ready.', 'berrypath-flow')],
+            [__('Copy the BerryPath Flow UUID', 'berrypath-flow'), __('Find the UUID in BerryPath and paste it into a product, category, block, or shortcode.', 'berrypath-flow')],
+            [__('Guide and improve', 'berrypath-flow'), __('Test the storefront experience and use assisted conversions to track impact.', 'berrypath-flow')],
+        ];
+        foreach ($steps as $index => [$title, $description]) {
+            echo '<article><span class="berrypath-flow-admin__step-number">' . esc_html((string)($index + 1)) . '</span><div><h2>' . esc_html($title) . '</h2><p>' . esc_html($description) . '</p></div></article>';
+        }
+        echo '</section>';
+
+        echo '<div class="berrypath-flow-admin__layout">';
+        echo '<form class="berrypath-flow-admin__panel berrypath-flow-admin__settings" method="post" action="options.php">';
+        echo '<div class="berrypath-flow-admin__panel-heading"><div><span class="berrypath-flow-admin__eyebrow">' . esc_html__('Store defaults', 'berrypath-flow') . '</span><h2>' . esc_html__('Integration settings', 'berrypath-flow') . '</h2></div></div>';
         settings_fields('berrypath_flow');
         do_settings_sections('berrypath-flow');
-        submit_button();
+        submit_button(__('Save settings', 'berrypath-flow'));
         echo '</form>';
+
+        echo '<aside class="berrypath-flow-admin__sidebar">';
+        echo '<section class="berrypath-flow-admin__panel">';
+        echo '<span class="berrypath-flow-admin__eyebrow">' . esc_html__('Status', 'berrypath-flow') . '</span><h2>' . esc_html__('Ready for your flow', 'berrypath-flow') . '</h2>';
+        echo '<dl class="berrypath-flow-admin__status-list">';
+        echo '<div><dt>' . esc_html__('Storefront widgets', 'berrypath-flow') . '</dt><dd class="' . ($enabled ? 'is-active' : 'is-inactive') . '">' . ($enabled ? esc_html__('Enabled', 'berrypath-flow') : esc_html__('Disabled', 'berrypath-flow')) . '</dd></div>';
+        echo '<div><dt>' . esc_html__('Assisted conversions', 'berrypath-flow') . '</dt><dd class="' . ($tracking_enabled ? 'is-active' : 'is-inactive') . '">' . ($tracking_enabled ? esc_html__('Enabled', 'berrypath-flow') : esc_html__('Disabled', 'berrypath-flow')) . '</dd></div>';
+        echo '<div><dt>' . esc_html__('Product matching', 'berrypath-flow') . '</dt><dd>' . esc_html($identifier_label) . '</dd></div>';
+        echo '</dl></section>';
+
+        echo '<section class="berrypath-flow-admin__panel">';
+        echo '<span class="berrypath-flow-admin__eyebrow">' . esc_html__('Place a product finder', 'berrypath-flow') . '</span><h2>' . esc_html__('Choose the right page', 'berrypath-flow') . '</h2>';
+        echo '<ul class="berrypath-flow-admin__placement-list">';
+        echo '<li><strong>' . esc_html__('Product page', 'berrypath-flow') . '</strong><span>' . esc_html__('Edit a product and open Product data → General.', 'berrypath-flow') . '</span></li>';
+        echo '<li><strong>' . esc_html__('Category page', 'berrypath-flow') . '</strong><span>' . esc_html__('Edit a product category and add its BerryPath Flow UUID.', 'berrypath-flow') . '</span></li>';
+        echo '<li><strong>' . esc_html__('Content page', 'berrypath-flow') . '</strong><span>' . esc_html__('Insert the BerryPath Guided Selling Flows block or shortcode.', 'berrypath-flow') . '</span></li>';
+        echo '</ul>';
+        echo '<p class="berrypath-flow-admin__aside-action"><a href="' . esc_url(self::APP_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Open BerryPath', 'berrypath-flow') . ' <span aria-hidden="true">↗</span></a></p>';
+        echo '</section></aside></div>';
         echo '</div>';
     }
 
@@ -303,13 +391,22 @@ final class BerryPath_Flow_Plugin
         $key = (string)$args['key'];
         $options = $this->options();
 
+        $descriptions = [
+            'enabled' => __('Turn all BerryPath widgets on or off without removing their BerryPath Flow UUIDs.', 'berrypath-flow'),
+            'success_pixel_enabled' => __('Record assisted order value and product identifiers on the WooCommerce thank-you page.', 'berrypath-flow'),
+        ];
+
         printf(
-            '<label><input type="checkbox" name="%1$s[%2$s]" value="yes" %3$s> %4$s</label>',
+            '<label class="berrypath-flow-admin__toggle"><input type="checkbox" name="%1$s[%2$s]" value="yes" %3$s> <span>%4$s</span></label>',
             esc_attr(self::OPTION_KEY),
             esc_attr($key),
             checked($options[$key] ?? 'no', 'yes', false),
             esc_html__('Enabled', 'berrypath-flow')
         );
+
+        if (isset($descriptions[$key])) {
+            echo '<p class="description">' . esc_html($descriptions[$key]) . '</p>';
+        }
     }
 
     public function render_text_field(array $args): void
@@ -324,6 +421,14 @@ final class BerryPath_Flow_Plugin
 
         if ($key === 'attribute_name') {
             $description = __('Used when Product ID source is set to Product attribute, for example color or pa_color.', 'berrypath-flow');
+        }
+
+        if ($key === 'default_market') {
+            $description = __('Optional market code configured in BerryPath, for example nl or b2b.', 'berrypath-flow');
+        }
+
+        if ($key === 'default_locale') {
+            $description = __('Optional widget locale, for example en-GB or nl-NL.', 'berrypath-flow');
         }
 
         printf(
@@ -354,18 +459,19 @@ final class BerryPath_Flow_Plugin
             );
         }
         echo '</select>';
+        echo '<p class="description">' . esc_html__('Choose the WooCommerce value that matches the product identifier in your BerryPath dataset.', 'berrypath-flow') . '</p>';
     }
 
     public function render_product_fields(): void
     {
         echo '<div class="options_group">';
         wp_nonce_field('berrypath_flow_product', 'berrypath_flow_product_nonce');
-        echo '<p class="form-field"><strong>' . esc_html__('BerryPath Guided Selling Flow', 'berrypath-flow') . '</strong></p>';
+        echo '<p class="form-field"><strong>' . esc_html__('BerryPath Guided Selling Flows', 'berrypath-flow') . '</strong></p>';
 
         woocommerce_wp_text_input([
             'id' => self::PRODUCT_META['flow_uuid'],
-            'label' => __('Flow UUID', 'berrypath-flow'),
-            'description' => __('Enter a BerryPath Flow UUID to show the Flow widget on this product page.', 'berrypath-flow'),
+            'label' => __('BerryPath Flow UUID', 'berrypath-flow'),
+            'description' => __('Paste the UUID of a published BerryPath flow to show product advice on this page.', 'berrypath-flow'),
             'desc_tip' => true,
         ]);
 
@@ -454,7 +560,7 @@ final class BerryPath_Flow_Plugin
         $values['display_type'] = $values['display_type'] ?: 'popup';
 
         $fields = [
-            'flow_uuid' => [__('Flow UUID', 'berrypath-flow'), 'text', ''],
+            'flow_uuid' => [__('BerryPath Flow UUID', 'berrypath-flow'), 'text', ''],
             'display_type' => [__('Display type', 'berrypath-flow'), 'select', ''],
             'title' => [__('Title', 'berrypath-flow'), 'text', __('Need help choosing?', 'berrypath-flow')],
             'description' => [__('Description', 'berrypath-flow'), 'textarea', __('Answer a few short questions and quickly find the product that fits you.', 'berrypath-flow')],
@@ -502,7 +608,7 @@ final class BerryPath_Flow_Plugin
             }
 
             if ($key === 'flow_uuid') {
-                echo '<p class="description">' . esc_html__('Enter a BerryPath Flow UUID to show the Flow widget on this product category page.', 'berrypath-flow') . '</p>';
+                echo '<p class="description">' . esc_html__('Paste the UUID of a published BerryPath flow to show product advice on this category page.', 'berrypath-flow') . '</p>';
             }
 
             echo $term ? '</td></tr>' : '</div>';
@@ -728,7 +834,7 @@ final class BerryPath_Flow_Plugin
     {
         $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash((string)$_SERVER['REQUEST_URI'])) : '';
         $endpoint_order_id = get_query_var('order-received');
-        $is_order_received = $endpoint_order_id !== '' || str_contains($request_uri, '/order-received/');
+        $is_order_received = $endpoint_order_id !== '' || strpos($request_uri, '/order-received/') !== false;
 
         if (!$is_order_received) {
             return;
@@ -828,7 +934,7 @@ final class BerryPath_Flow_Plugin
             return $tag;
         }
 
-        if (str_contains($tag, 'data-berrypath-main=')) {
+        if (strpos($tag, 'data-berrypath-main=') !== false) {
             return $tag;
         }
 

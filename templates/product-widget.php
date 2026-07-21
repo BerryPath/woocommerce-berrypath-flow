@@ -1,6 +1,6 @@
 <?php
 /**
- * Product page BerryPath Flow widget.
+ * Product page BerryPath guided selling flow widget.
  *
  * Override in your theme at:
  * your-theme/berrypath-flow/product-widget.php

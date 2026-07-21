@@ -2,15 +2,16 @@
     var el = element.createElement;
     var __ = i18n.__;
     var InspectorControls = blockEditor.InspectorControls;
+    var useBlockProps = blockEditor.useBlockProps;
     var PanelBody = components.PanelBody;
     var SelectControl = components.SelectControl;
     var TextControl = components.TextControl;
     var TextareaControl = components.TextareaControl;
 
     blocks.registerBlockType('berrypath/flow', {
-        title: __('BerryPath Guided Selling Flow', 'berrypath-flow'),
-        description: __('Place a BerryPath guided selling flow widget in WordPress content.', 'berrypath-flow'),
-        icon: 'feedback',
+        title: __('BerryPath Guided Selling Flows', 'berrypath-flow'),
+        description: __('Guide shoppers to the right product with a BerryPath guided selling flow.', 'berrypath-flow'),
+        icon: 'filter',
         category: 'widgets',
         attributes: {
             flow: {type: 'string', default: ''},
@@ -23,6 +24,7 @@
         },
         edit: function (props) {
             var attributes = props.attributes;
+            var blockProps = useBlockProps({className: 'berrypath-flow-block-preview'});
 
             function setAttribute(name) {
                 return function (value) {
@@ -32,15 +34,17 @@
                 };
             }
 
+            var isConfigured = attributes.flow && attributes.flow.trim() !== '';
+
             return [
                 el(
                     InspectorControls,
                     {key: 'inspector'},
                     el(
                         PanelBody,
-                        {title: __('BerryPath Guided Selling Flow', 'berrypath-flow'), initialOpen: true},
+                        {title: __('BerryPath Guided Selling Flows', 'berrypath-flow'), initialOpen: true},
                         el(TextControl, {
-                            label: __('Flow UUID', 'berrypath-flow'),
+                            label: __('BerryPath Flow UUID', 'berrypath-flow'),
                             value: attributes.flow,
                             onChange: setAttribute('flow')
                         }),
@@ -83,10 +87,22 @@
                 ),
                 el(
                     'div',
-                    {key: 'preview', className: 'berrypath-flow-block-preview'},
-                    el('strong', {}, attributes.title || __('BerryPath Guided Selling Flow', 'berrypath-flow')),
-                    el('p', {}, attributes.description || __('Configure the Flow UUID in the block settings.', 'berrypath-flow')),
-                    el('span', {}, attributes.button || __('Start the choice helper', 'berrypath-flow'))
+                    Object.assign({key: 'preview'}, blockProps),
+                    el(
+                        'div',
+                        {className: 'berrypath-flow-block-preview__header'},
+                        el('span', {className: 'berrypath-flow-block-preview__mark'}, 'B'),
+                        el('span', {className: 'berrypath-flow-block-preview__label'}, __('BerryPath Guided Selling Flows', 'berrypath-flow')),
+                        el(
+                            'span',
+                            {className: 'berrypath-flow-block-preview__status' + (isConfigured ? ' is-ready' : '')},
+                            isConfigured ? __('Connected', 'berrypath-flow') : __('Setup needed', 'berrypath-flow')
+                        )
+                    ),
+                    el('strong', {className: 'berrypath-flow-block-preview__title'}, attributes.title || __('Need help choosing?', 'berrypath-flow')),
+                    el('p', {className: 'berrypath-flow-block-preview__description'}, attributes.description || __('Answer a few short questions and quickly find the product that fits you.', 'berrypath-flow')),
+                    el('span', {className: 'berrypath-flow-block-preview__button'}, attributes.button || __('Start the choice helper', 'berrypath-flow')),
+                    !isConfigured ? el('p', {className: 'berrypath-flow-block-preview__hint'}, __('Add your BerryPath Flow UUID in the block settings to connect this guided selling flow.', 'berrypath-flow')) : null
                 )
             ];
         },

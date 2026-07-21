@@ -1,59 +1,67 @@
-# BerryPath Guided Selling Flow for WooCommerce
+# BerryPath Guided Selling Flows for WooCommerce
 
-![BerryPath Guided Selling Flow icon](icon.svg)
+![BerryPath Guided Selling Flows for WooCommerce](banner-1544x500.png)
 
-BerryPath helps ecommerce teams add guided selling, product finder flows and product advice to their webshop. This plugin adds BerryPath guided selling flow widgets to WooCommerce product pages, product category pages and WordPress content.
+Help shoppers choose the right product with guided selling flows on WooCommerce product pages, category pages, and WordPress content.
 
-Website: [www.berrypath.eu](https://www.berrypath.eu)
+New to BerryPath? A free plan is available with **1 guided selling flow and up to 2,500 products**. Existing customers keep using their current plan.
+
+- [Start for free](https://app.berrypath.eu/register)
+- [WooCommerce integration](https://www.berrypath.eu/integrations/woocommerce)
+- [Setup guide](https://www.berrypath.eu/docs/woocommerce-plugin)
+- [Live demo](https://www.berrypath.eu/demo/category)
 
 ## Features
 
-- **BerryPath Guided Selling Flow** settings page under WooCommerce.
-- Product fields for showing a guided selling flow widget on a WooCommerce PDP.
-- Product category fields for showing a guided selling flow widget on category pages.
-- **BerryPath Guided Selling Flow** Gutenberg block and `[berrypath_flow]` shortcode for CMS content.
+- Guided onboarding and integration defaults under **WooCommerce > BerryPath Guided Selling**.
+- Per-product and per-category BerryPath Flow UUID and placement settings.
+- **BerryPath Guided Selling Flows** block and `[berrypath_flow]` shortcode for WordPress content.
+- Popup, sidebar, and inline display modes.
+- Product matching by ID, SKU, slug, name, global unique ID, custom field, or attribute.
 - Assisted conversion tracking on the WooCommerce thank-you page.
+- Theme template overrides, CSS custom properties, actions, and filters.
 
 ## Configuration
 
-Global settings:
+Store defaults:
 
 ```text
-WooCommerce > BerryPath Guided Selling Flow
+WooCommerce > BerryPath Guided Selling
 ```
 
 Product pages:
 
 ```text
-Products > Edit product > Product data > General > BerryPath Guided Selling Flow
+Products > Edit product > Product data > General > BerryPath Guided Selling Flows
 ```
 
 Category pages:
 
 ```text
-Products > Categories > Edit category > BerryPath Guided Selling Flow
+Products > Categories > Edit category > BerryPath Guided Selling Flows
 ```
 
-CMS content:
+WordPress content or page builders:
 
 ```text
 [berrypath_flow flow="YOUR_FLOW_UUID" type="popup"]
 ```
 
-Publish the flow in BerryPath first, then copy the Flow UUID into WooCommerce. Also make sure the WooCommerce storefront domain is allowed in BerryPath.
+Publish the flow in BerryPath first, copy its BerryPath Flow UUID into WooCommerce, and make sure the storefront domain is allowed in BerryPath.
 
 ## External Service
 
-This plugin loads the [BerryPath embed script](https://www.berrypath.eu/embed/berrypath.js) on pages where a flow widget is shown. BerryPath receives the Flow UUID, locale, market code and configured product identifier needed to render the widget.
+The plugin loads the [BerryPath embed script](https://www.berrypath.eu/embed/berrypath.js) on pages where a guided selling flow is displayed. BerryPath receives the BerryPath Flow UUID, locale, market code, and configured product identifier required to render the widget.
 
-When success pixel tracking is enabled, the WooCommerce thank-you page passes order total and configured product identifiers to BerryPath so assisted conversions can be measured. This can be disabled in the plugin settings.
+When assisted conversion tracking is enabled, the WooCommerce thank-you page passes order total and configured product identifiers to BerryPath. Customer names, email addresses, postal addresses, and payment details are not included. Tracking can be disabled in the plugin settings.
 
-Service provider: [BerryPath](https://www.berrypath.eu)  
-Privacy policy: [https://www.berrypath.eu/privacy](https://www.berrypath.eu/privacy)
+Service provider: [BerryPath](https://www.berrypath.eu)
+Terms: [BerryPath terms and conditions](https://www.berrypath.eu/terms)
+Privacy policy: [BerryPath privacy statement](https://www.berrypath.eu/privacy)
 
 ## Template Overrides
 
-The plugin is built so storefront markup is easy to customize from a theme. Copy any template from `templates/` to your theme under `berrypath-flow/`.
+Copy any template from `templates/` to a theme under `berrypath-flow/`:
 
 ```text
 wp-content/themes/your-child-theme/berrypath-flow/widget.php
@@ -62,54 +70,42 @@ wp-content/themes/your-child-theme/berrypath-flow/category-widget.php
 wp-content/themes/your-child-theme/berrypath-flow/content-widget.php
 ```
 
-Templates:
+Storefront styling lives in `assets/css/berrypath-flow.css` and uses BEM classes plus CSS custom properties.
 
-- `widget.php`: shared widget markup.
-- `product-widget.php`: product detail page placement.
-- `category-widget.php`: product category placement.
-- `content-widget.php`: Gutenberg block and shortcode placement.
+Useful extension points:
 
-Styling lives in `assets/css/berrypath-flow.css` and uses BEM classes plus CSS custom properties.
-
-Useful filters:
-
+- `berrypath_flow_before_widget`
+- `berrypath_flow_after_widget`
 - `berrypath_flow_widget_args`
 - `berrypath_flow_widget_template`
 - `berrypath_flow_locate_template`
 - `berrypath_flow_success_pixel_payload`
 
-## FAQ
-
-### Do I need a BerryPath account?
-
-Yes. You need a BerryPath account to build and publish guided selling flows. You can [start a 14-day trial](https://app.berrypath.eu/register) or review the [BerryPath pricing](https://www.berrypath.eu/pricing) before connecting a flow to WooCommerce.
-
 ## WordPress.org Release
 
-Releases are pushed to the WordPress.org SVN repository. Make sure `readme.txt` `Stable tag`, the plugin header `Version`, and the internal plugin version all match before releasing.
+Build a locally installable ZIP:
 
 ```bash
-make wporg-release
+make build
 ```
 
-To release an explicit version:
+Prepare and inspect the WordPress.org SVN working copy without publishing:
+
+```bash
+make wporg-sync
+```
+
+Publish an explicit version after reviewing `svn status`:
 
 ```bash
 make wporg-release VERSION=1.0.1
 ```
 
-The release command uses the WordPress.org username `berrypath` by default and asks SVN for the password without caching it.
-The local SVN checkout is kept in `.wporg-svn/`, which is ignored by Git.
+The release command uses WordPress.org username `berrypath` by default and asks SVN for the password without caching it. The local SVN checkout remains in ignored `.wporg-svn/`.
 
 ## Screenshots
 
-![Homepage widget](docs/screenshots/homepage-widget.png)
-
-![Category page widget](docs/screenshots/category-widget.png)
-
-![Product page widget](docs/screenshots/product-widget.png)
-
-![Popup Flow widget](screenshot-4.png)
+WordPress.org screenshots and plugin header artwork are stored at the repository root for synchronization to the SVN `assets/` directory. They are excluded from installable plugin ZIPs.
 
 ## License
 

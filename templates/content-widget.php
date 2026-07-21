@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress content BerryPath Flow widget.
+ * WordPress content BerryPath guided selling flow widget.
  *
  * Used by the Gutenberg block and [berrypath_flow] shortcode.
  *
