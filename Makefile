@@ -45,6 +45,8 @@ build: version-check
 		--exclude='/.wporg-svn/' \
 		--exclude='/.seo-cache/' \
 		--exclude='/.DS_Store' \
+		--exclude='/.env' \
+		--exclude='/.env.*' \
 		--exclude='/.gitignore' \
 		--exclude='/Makefile' \
 		--exclude='/README.md' \
@@ -89,6 +91,8 @@ wporg-sync: wporg-check wporg-svn
 		--exclude='.wporg-svn/' \
 		--exclude='.seo-cache/' \
 		--exclude='.DS_Store' \
+		--exclude='.env' \
+		--exclude='.env.*' \
 		--exclude='.gitignore' \
 		--exclude='Makefile' \
 		--exclude='README.md' \
@@ -122,8 +126,16 @@ wporg-tag: wporg-sync
 
 wporg-release: wporg-tag
 	@echo "Committing $(PLUGIN_SLUG) $(VERSION) to WordPress.org SVN."
-	@echo "SVN will ask for the password. It is not stored by this command."
-	@cd "$(SVN_DIR)" && svn commit -m "Release $(VERSION)" --username "$(WPORG_USER)" --no-auth-cache
+	@if [ -f .env ]; then \
+		set -a; . ./.env; set +a; \
+	fi; \
+	if [ -n "$${WPORG_SVN_PASSWORD:-}" ]; then \
+		echo "Using the SVN password from the local .env file."; \
+		cd "$(SVN_DIR)" && svn commit -m "Release $(VERSION)" --username "$(WPORG_USER)" --password "$$WPORG_SVN_PASSWORD" --non-interactive --no-auth-cache; \
+	else \
+		echo "WPORG_SVN_PASSWORD is empty; SVN will ask for the password interactively."; \
+		cd "$(SVN_DIR)" && svn commit -m "Release $(VERSION)" --username "$(WPORG_USER)" --no-auth-cache; \
+	fi
 
 wporg-status:
 	@if [ ! -d "$(SVN_DIR)/.svn" ]; then \

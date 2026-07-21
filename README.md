@@ -81,32 +81,6 @@ Useful extension points:
 - `berrypath_flow_locate_template`
 - `berrypath_flow_success_pixel_payload`
 
-## WordPress.org Release
-
-Build a locally installable ZIP:
-
-```bash
-make build
-```
-
-Prepare and inspect the WordPress.org SVN working copy without publishing:
-
-```bash
-make wporg-sync
-```
-
-Publish an explicit version after reviewing `svn status`:
-
-```bash
-make wporg-release VERSION=1.0.1
-```
-
-The release command uses WordPress.org username `berrypath` by default and asks SVN for the password without caching it. The local SVN checkout remains in ignored `.wporg-svn/`.
-
-## Screenshots
-
-WordPress.org screenshots and plugin header artwork are stored at the repository root for synchronization to the SVN `assets/` directory. They are excluded from installable plugin ZIPs.
-
 ## License
 
 MIT. This license is GPL-compatible.
